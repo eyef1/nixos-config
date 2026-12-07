@@ -12,6 +12,7 @@
   environment.systemPackages = with pkgs; [
     # Main Apps
     firefox
+    unzip
 
     #other things
     git
