@@ -1,4 +1,4 @@
-sudo tee /etc/nixos/configuration.nix << 'EOF'
+
 { config, lib, pkgs, ... }:
 
 {
@@ -15,4 +15,4 @@ sudo tee /etc/nixos/configuration.nix << 'EOF'
 
   system.stateVersion = "26.11";
 }
-EOF
+
