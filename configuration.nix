@@ -1,4 +1,3 @@
-
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
@@ -15,6 +14,10 @@
 
   wsl.enable = true;
   wsl.defaultUser = "nixos";
+
+  environment.systemPackages = with pkgs; [
+    librewolf
+  ];
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
