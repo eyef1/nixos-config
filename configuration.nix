@@ -10,7 +10,16 @@
   wsl.defaultUser = "nixos";
 
   environment.systemPackages = with pkgs; [
-    librewolf
+    # Main Apps
+    firefox
+
+    #other things
+    git
+    openssh
+    kitty
+    curl
+    fish
+    
   ];
 
   system.stateVersion = "26.11";
