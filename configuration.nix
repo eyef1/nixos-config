@@ -13,7 +13,7 @@
     # Main Apps
     firefox
     unzip
-    dolphin
+    #dolphin - doesnt work
     bisq2
     alacritty
 
