@@ -13,6 +13,9 @@
     # Main Apps
     firefox
     unzip
+    dolphin
+    bisq2
+    
 
     #other things
     git
