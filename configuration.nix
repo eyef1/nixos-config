@@ -15,7 +15,7 @@
     unzip
     dolphin
     bisq2
-    
+    alacritty
 
     #other things
     git
