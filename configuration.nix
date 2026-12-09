@@ -82,8 +82,8 @@ in
 
   programs.fish.enable = true;
   programs.fish.shellAliases = {
-    ll = "ls -la";
-    rebuild = "sudo nixos-rebuild switch --impure";
+    editcfg = "sudo nano /etc/nixos/configuration.nix";
+    rebuild = "sudo NIXPKGS_ALLOW_UNFREE=1 NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --impure";
   };
 
   environment.systemPackages = with pkgs; [
