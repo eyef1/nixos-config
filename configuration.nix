@@ -1,5 +1,6 @@
 { config, lib, pkgs, ... }:
 
+
 let
   username = "benn";
   deployKey = "/root/.ssh/claw_deploy_key";
@@ -86,9 +87,6 @@ in
     firefox
     alacritty
 
-# Other
-    mangowc
-    #mangobar
 
 
 # Essentials
