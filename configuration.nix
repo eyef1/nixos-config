@@ -76,7 +76,15 @@ in
     shell = pkgs.fish;
   };
 
+#############################################################################
+
+#Aliases
+
   programs.fish.enable = true;
+  programs.fish.shellAliases = {
+    ll = "ls -la";
+    rebuild = "sudo nixos-rebuild switch --impure";
+  };
 
   environment.systemPackages = with pkgs; [
 
