@@ -1,16 +1,18 @@
 { config, lib, pkgs, ... }:
 
-
 let
   username = "benn";
   deployKey = "/root/.ssh/claw_deploy_key";
 
   steamix = builtins.getFlake "github:arunoruto/steamix";
+  mango = builtins.getFlake "github:mangowm/mango";
+  mangobar = builtins.getFlake "github:mangowm/mangobar";
 in
 {
   imports = [
     ./hardware-configuration.nix
     steamix.nixosModules.default
+    mango.nixosModules.mango
   ];
 
   nixpkgs.config.allowUnfree = true;
@@ -65,10 +67,13 @@ in
   steamix = {
     enable = true;
     user = username;
-    desktopSession = "plasma";
+    desktopSession = "mango";
   };
 
-  services.desktopManager.plasma6.enable = true;
+  programs.mango = {
+    enable = true;
+    addLoginEntry = true;
+  };
 
   users.users.${username} = {
     isNormalUser = true;
@@ -87,6 +92,9 @@ in
     firefox
     alacritty
 
+# Other
+    mango.packages.${pkgs.stdenv.hostPlatform.system}.mango
+    mangobar.packages.${pkgs.stdenv.hostPlatform.system}.mangobar
 
 
 # Essentials
@@ -94,7 +102,6 @@ in
     openssh
     maliit-keyboard
     maliit-framework
-    kdePackages.qtmultimedia
     mangohud
     protonup-qt
     wl-clipboard
