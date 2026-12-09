@@ -83,6 +83,7 @@ in
   programs.fish.enable = true;
   programs.fish.shellAliases = {
     editconfig = "sudo nano /etc/nixos/configuration.nix";
+    cls = "clear";
     rebuild = ''sudo NIXPKGS_ALLOW_UNFREE=1 NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --impure'';
   };
 
