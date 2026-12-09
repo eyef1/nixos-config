@@ -91,6 +91,7 @@ in
     protonup-qt
     wl-clipboard
     btop
+    firefox
 
     (pkgs.writeShellScriptBin "claw-sync" ''
       set -euo pipefail
