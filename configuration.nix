@@ -87,7 +87,8 @@ in
     alacritty
 
 # Other
-    mango
+    mangowc
+    mangobar
 
 
 # Essentials
