@@ -79,20 +79,29 @@ in
   programs.fish.enable = true;
 
   environment.systemPackages = with pkgs; [
+
+########################################################################################################################################################################
+
+# Apps
+    firefox
+    alacritty
+
+
+
+# Essentials
     git
     openssh
     maliit-keyboard
     maliit-framework
     kdePackages.qtmultimedia
-    kitty
-    vim
-    librewolf
     mangohud
     protonup-qt
     wl-clipboard
     btop
-    firefox
 
+
+
+#######################################################################################################################################################################
     (pkgs.writeShellScriptBin "claw-sync" ''
       set -euo pipefail
       export GIT_SSH_COMMAND="ssh -i ${deployKey} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
