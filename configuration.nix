@@ -5,6 +5,10 @@ let
   deployKey = "/root/.ssh/claw_deploy_key";
 
   steamix = builtins.getFlake "github:arunoruto/steamix";
+  cachyAlacrittyRepo = builtins.fetchGit {
+    url = "https://github.com/CachyOS/cachyos-alacritty-config.git";
+    ref = "master";
+  };
 in
 {
   imports = [
@@ -84,7 +88,7 @@ in
   programs.fish.shellAliases = {
     editconfig = "sudo nano /etc/nixos/configuration.nix";
     cls = "clear";
-    rebuild = ''sudo NIXPKGS_ALLOW_UNFREE=1 NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --impure'';
+    rebuild = ''sudo env NIXPKGS_ALLOW_UNFREE=1 NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --impure'';
   };
 
   environment.systemPackages = with pkgs; [
@@ -128,6 +132,12 @@ fastfetch
     Host github.com
       IdentityFile ${deployKey}
       IdentitiesOnly yes
+  '';
+
+  system.activationScripts.syncCachyAlacritty = lib.stringAfter [ "users" ] ''
+    mkdir -p /home/${username}/.config/alacritty
+    cp -f ${cachyAlacrittyRepo}/etc/skel/.config/alacritty/alacritty.toml /home/${username}/.config/alacritty/alacritty.toml
+    chown -R ${username}:users /home/${username}/.config/alacritty
   '';
 
   systemd.paths.nixos-config-autopush = {
