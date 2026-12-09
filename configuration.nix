@@ -1,5 +1,6 @@
 { config, lib, pkgs, ... }:
 
+
 let
   username = "benn";
   deployKey = "/root/.ssh/claw_deploy_key";
@@ -86,7 +87,9 @@ in
     firefox
     alacritty
 
-
+# other
+fetch
+fastfetch
 
 # Essentials
     git
@@ -118,14 +121,6 @@ in
       IdentitiesOnly yes
   '';
 
-  system.activationScripts.syncWallpaper = lib.stringAfter [ "users" ] ''
-    if [ -f /etc/nixos/wallpaper.jpg ]; then
-      mkdir -p /home/${username}/.config
-      cp /etc/nixos/wallpaper.jpg /home/${username}/.config/wallpaper.jpg
-      chown ${username}:users /home/${username}/.config/wallpaper.jpg
-    fi
-  '';
-
   systemd.paths.nixos-config-autopush = {
     description = "Watch /etc/nixos/configuration.nix for changes";
     wantedBy = [ "multi-user.target" ];
@@ -142,9 +137,9 @@ in
     };
     script = ''
       cd /etc/nixos
-      if [ -d .git ] && ( ! git diff --quiet -- configuration.nix wallpaper.jpg || git ls-files --others --exclude-standard wallpaper.jpg | grep -q . ); then
-        git add configuration.nix wallpaper.jpg
-        git commit -m "Auto-update config and wallpaper from Monolith ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+      if [ -d .git ] && ! git diff --quiet configuration.nix; then
+        git add configuration.nix
+        git commit -m "Auto-update configuration.nix from Monolith ($(date -u +'%Y-%m-%d %H:%M UTC'))"
         git push origin main
       fi
     '';
