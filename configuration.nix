@@ -24,7 +24,7 @@ in
   boot.kernelPackages = pkgs.linuxPackages_latest;
   hardware.enableRedistributableFirmware = true;
 
-  networking.hostName = "msi-claw";
+  networking.hostName = "monolith";
   networking.networkmanager.enable = true;
 
   time.timeZone = "Europe/London";
@@ -127,7 +127,7 @@ in
       cd /etc/nixos
       if [ -d .git ] && ! git diff --quiet configuration.nix; then
         git add configuration.nix
-        git commit -m "Auto-update configuration.nix from MSI Claw ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+        git commit -m "Auto-update configuration.nix from Monolith ($(date -u +'%Y-%m-%d %H:%M UTC'))"
         git push origin main
       fi
     '';
