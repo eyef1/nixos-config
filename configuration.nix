@@ -88,7 +88,7 @@ in
 
 # Other
     mangowc
-    mangobar
+    #mangobar
 
 
 # Essentials
