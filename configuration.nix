@@ -1,150 +1,140 @@
-# Edit this configuration file to define what should be installed on
-# your system. Help is available in the configuration.nix(5) man page, on
-# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+{ config, lib, pkgs, ... }:
 
-{ config, pkgs, ... }:
+let
+  username = "benn";
+  deployKey = "/root/.ssh/claw_deploy_key";
 
+  steamix = builtins.getFlake "github:arunoruto/steamix";
+in
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
-    ];
+  imports = [
+    ./hardware-configuration.nix
+    steamix.nixosModules.default
+  ];
 
-  # Use the systemd-boot EFI boot loader.
+  nixpkgs.config.allowUnfree = true;
+  nixpkgs.overlays = [
+    steamix.overlays.default
+  ];
+
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-
-  # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  hardware.enableRedistributableFirmware = true;
 
-  networking.hostName = "nixos"; # Define your hostname.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
-  # Enable networking
+  networking.hostName = "msi-claw";
   networking.networkmanager.enable = true;
 
-  # Set your time zone.
   time.timeZone = "Europe/London";
-
-  # Select internationalisation properties.
   i18n.defaultLocale = "en_GB.UTF-8";
-
-  i18n.extraLocaleSettings = {
-    LC_ADDRESS = "en_GB.UTF-8";
-    LC_IDENTIFICATION = "en_GB.UTF-8";
-    LC_MEASUREMENT = "en_GB.UTF-8";
-    LC_MONETARY = "en_GB.UTF-8";
-    LC_NAME = "en_GB.UTF-8";
-    LC_NUMERIC = "en_GB.UTF-8";
-    LC_PAPER = "en_GB.UTF-8";
-    LC_TELEPHONE = "en_GB.UTF-8";
-    LC_TIME = "en_GB.UTF-8";
-  };
-
-  # Enable the X11 windowing system.
-  # You can disable this if you're only using the Wayland session.
-  services.xserver.enable = true;
-
-  # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
-
-  # Configure keymap in X11
+  console.keyMap = "uk";
   services.xserver.xkb = {
     layout = "gb";
     variant = "";
   };
 
-  # Configure console keymap
-  console.keyMap = "uk";
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      vpl-gpu-rt
+      intel-media-driver
+      intel-compute-runtime
+    ];
+  };
 
-  # Enable CUPS to print documents.
-  services.printing.enable = true;
-
-  # Enable sound with pipewire.
-  services.pulseaudio.enable = false;
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    # If you want to use JACK applications, uncomment this
-    # jack.enable = true;
   };
 
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.libinput.enable = true;
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
+  services.power-profiles-daemon.enable = true;
 
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users."benn" = {
+  services.handheld-daemon = {
+    enable = true;
+    user = username;
+  };
+
+  steamix = {
+    enable = true;
+    user = username;
+    desktopSession = "plasma";
+  };
+
+  services.desktopManager.plasma6.enable = true;
+
+  users.users.${username} = {
     isNormalUser = true;
-    description = "Benn Norris";
-    extraGroups = [ "networkmanager" "wheel" ];
-    packages = with pkgs; [
-      kdePackages.kate
-    #  thunderbird
-    ];
+    description = "Benn";
+    extraGroups = [ "networkmanager" "wheel" "video" "input" ];
+    shell = pkgs.fish;
   };
 
-  # Install firefox.
-  programs.firefox.enable = true;
+  programs.fish.enable = true;
 
-  # Allow unfree packages
-  nixpkgs.config.allowUnfree = true;
+  environment.systemPackages = with pkgs; [
+    git
+    openssh
+    maliit-keyboard
+    maliit-framework
+    kdePackages.qtmultimedia
+    kitty
+    vim
+    librewolf
+    mangohud
+    protonup-qt
+    wl-clipboard
+    btop
 
-  # List packages installed in system profile.
-  # You can use https://search.nixos.org/ to find more packages (and options).
-  # environment.systemPackages = with pkgs; [
-  #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #   wget
-  # ];
+    (pkgs.writeShellScriptBin "claw-sync" ''
+      set -euo pipefail
+      export GIT_SSH_COMMAND="ssh -i ${deployKey} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+      cd /etc/nixos
+      sudo git fetch origin main
+      sudo git reset --hard origin/main
+      sudo NIXPKGS_ALLOW_UNFREE=1 NIX_CONFIG="experimental-features = nix-command flakes" nixos-rebuild switch --impure
+    '')
+  ];
 
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
+  programs.ssh.extraConfig = ''
+    Host github.com
+      IdentityFile ${deployKey}
+      IdentitiesOnly yes
+  '';
 
-  # List services that you want to enable:
+  systemd.paths.nixos-config-autopush = {
+    description = "Watch /etc/nixos/configuration.nix for changes";
+    wantedBy = [ "multi-user.target" ];
+    pathConfig = {
+      PathModified = "/etc/nixos/configuration.nix";
+    };
+  };
 
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+  systemd.services.nixos-config-autopush = {
+    description = "Auto-commit and push NixOS config to GitHub";
+    path = with pkgs; [ git openssh coreutils ];
+    environment = {
+      GIT_SSH_COMMAND = "ssh -i ${deployKey} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new";
+    };
+    script = ''
+      cd /etc/nixos
+      if [ -d .git ] && ! git diff --quiet configuration.nix; then
+        git add configuration.nix
+        git commit -m "Auto-update configuration.nix from MSI Claw ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+        git push origin main
+      fi
+    '';
+    serviceConfig = {
+      Type = "oneshot";
+      User = "root";
+    };
+  };
 
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
-  # Copy the NixOS configuration file and link it from the resulting system
-  # (/run/current-system/configuration.nix). This is useful in case you
-  # accidentally delete configuration.nix.
-  # system.copySystemConfiguration = true;
-
-  # This option defines the first version of NixOS you have installed on this particular machine,
-  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
-  #
-  # Most users should NEVER change this value after the initial install, for any reason,
-  # even if you've upgraded your system to a new NixOS release.
-  #
-  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
-  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
-  # to actually do that.
-  #
-  # This value being lower than the current NixOS release does NOT mean your system is
-  # out of date, out of support, or vulnerable.
-  #
-  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
-  # and migrated your data accordingly.
-  #
-  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
-  system.stateVersion = "26.11"; # Did you read the comment?
-
+  system.stateVersion = "26.11";
 }
