@@ -86,6 +86,8 @@ in
     firefox
     alacritty
 
+# Other
+    mango
 
 
 # Essentials
